@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COIShield — Automated COI &amp; Subcontractor Compliance</title>
+
+  <!-- Editorial Luxury Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#F5F2EB',
+            sand: '#ECE6DA',
+            espresso: '#181512',
+            stone: '#5C534A',
+            copper: '#D45B38',
+            copperDark: '#B54727',
+            emerald: '#1B5E43',
+            emeraldTint: '#E4EFEA'
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    body {
+      background-color: #F5F2EB;
+      color: #181512;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    /* Subtle tactile paper grain overlay */
+    .paper-grain::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+    .hairline { border: 1px solid rgba(24, 21, 18, 0.13); }
+    .hairline-b { border-bottom: 1px solid rgba(24, 21, 18, 0.13); }
+    .hairline-t { border-top: 1px solid rgba(24, 21, 18, 0.13); }
+
+    /* 3D Isometric Interactive Stage */
+    .stage-perspective {
+      perspective: 1400px;
+    }
+    .stage-card-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+      box-shadow: 0 30px 70px -20px rgba(24, 21, 18, 0.22);
+    }
+    .float-badge-3d {
+      transform: translateZ(34px);
+    }
+
+    /* Continuous Architectural Marquee */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 32s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+  </style>
+</head>
+<body class="paper-grain antialiased selection:bg-copper selection:text-ivory pb-20 md:pb-0">
+
+  <!-- TOP ARCHITECTURAL NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-ivory/90 backdrop-blur-md hairline-b">
+    <div class="max-w-7xl mx-auto px-6 h-18 py-3.5 flex items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <button onclick="switchPage('overview')" class="flex items-center gap-3 text-left group">
+        <div class="w-9 h-9 rounded-xl bg-espresso text-ivory flex items-center justify-center font-serif font-bold text-lg tracking-tight group-hover:bg-copper transition-colors">
+          C
+        </div>
+        <div>
+          <span class="font-serif font-bold text-xl tracking-tight block leading-none">COIShield</span>
+          <span class="font-mono text-[10px] tracking-widest text-stone uppercase">Audit-Grade FinOps</span>
+        </div>
+      </button>
+
+      <!-- Desktop Multi-Page Navigation -->
+      <nav class="hidden md:flex items-center gap-1.5 p-1 rounded-xl bg-sand/70 hairline font-mono text-xs">
+        <button data-nav="overview" onclick="switchPage('overview')" class="px-3.5 py-2 rounded-lg bg-espresso text-ivory transition-colors">01. Overview</button>
+        <button data-nav="vault" onclick="switchPage('vault')" class="px-3.5 py-2 rounded-lg text-espresso hover:bg-espresso/10 transition-colors">02. Live Vault</button>
+        <button data-nav="anatomy" onclick="switchPage('anatomy')" class="px-3.5 py-2 rounded-lg text-espresso hover:bg-espresso/10 transition-colors">03. ACORD 25 Anatomy</button>
+        <button data-nav="pricing" onclick="switchPage('pricing')" class="px-3.5 py-2 rounded-lg text-espresso hover:bg-espresso/10 transition-colors">04. Pricing &amp; ROI</button>
+      </nav>
+
+      <!-- Primary Action -->
+      <div class="flex items-center gap-3">
+        <button onclick="openAuditModal()" class="px-4 py-2.5 rounded-xl bg-copper text-ivory font-medium text-xs sm:text-sm hover:bg-copperDark transition-colors shadow-sm">
+          Free 20-COI Audit
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE BOTTOM DOCK -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-ivory/95 backdrop-blur-md hairline-t px-2 py-2 grid grid-cols-4 gap-1 font-mono text-[10px]">
+    <button data-nav="overview" onclick="switchPage('overview')" class="py-2 rounded-lg bg-espresso text-ivory text-center">Overview</button>
+    <button data-nav="vault" onclick="switchPage('vault')" class="py-2 rounded-lg text-espresso text-center">Live Vault</button>
+    <button data-nav="anatomy" onclick="switchPage('anatomy')" class="py-2 rounded-lg text-espresso text-center">ACORD 25</button>
+    <button data-nav="pricing" onclick="switchPage('pricing')" class="py-2 rounded-lg text-espresso text-center">Pricing</button>
+  </nav>
+
+  <main>
+    <!-- ========================================================= -->
+    <!-- PAGE 01: EDITORIAL OVERVIEW + 3D INTERACTIVE STAGE        -->
+    <!-- ========================================================= -->
+    <div id="page-overview" class="page-section">
+      <!-- SPLIT-SCREEN EDITORIAL HERO -->
+      <section class="max-w-7xl mx-auto px-6 pt-12 pb-20 lg:py-20 hairline-b">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          <!-- Left Editorial Column -->
+          <div class="lg:col-span-6 space-y-7 hero-stagger">
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-sand hairline font-mono text-xs text-espresso">
+              <span class="w-2 h-2 rounded-full bg-emerald"></span>
+              <span>AUTOMATED SUBCONTRACTOR COI COMPLIANCE</span>
+            </div>
+
+            <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.4rem] leading-[1.07] tracking-tight text-espresso">
+              Never pay a <span class="italic text-copper">$40,000</span> Workers’ Comp audit fine for an expired vendor COI.
+            </h1>
+
+            <p class="text-stone text-base sm:text-lg leading-relaxed max-w-xl">
+              COIShield collects ACORD 25 certificates from every subcontractor, verifies endorsements against your trade rules, and chases renewals automatically before policies lapse.
+            </p>
+
+            <!-- Inline Quick Risk Estimator -->
+            <div class="bg-sand/75 hairline rounded-2xl p-4 sm:p-5 max-w-xl">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <label for="hero-sub-input" class="font-mono text-[11px] uppercase tracking-wider text-stone block">Quick Exposure Check — Active Vendors</label>
+                  <div class="flex items-center gap-3 mt-1">
+                    <input id="hero-sub-input" type="number" value="60" min="5" max="1000" oninput="updateHeroPreview()" class="w-24 px-3 py-1.5 rounded-lg bg-ivory hairline font-mono font-semibold text-sm focus:outline-none focus:border-copper" />
+                    <span class="text-xs text-stone">subcontractors → Est. audit risk: <strong id="hero-risk-out" class="font-mono text-copper">$27,540/yr</strong></span>
+                  </div>
+                </div>
+                <button onclick="switchPage('vault')" class="px-4 py-2.5 rounded-xl bg-espresso text-ivory font-mono text-xs hover:bg-copper transition-colors shrink-0">
+                  Open Live Vault →
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <button onclick="openAuditModal()" class="px-6 py-3.5 rounded-xl bg-copper text-ivory font-semibold text-sm hover:bg-copperDark transition-all shadow-md">
+                Run Free 20-COI Audit
+              </button>
+              <button onclick="switchPage('anatomy')" class="px-6 py-3.5 rounded-xl bg-ivory hairline text-espresso font-medium text-sm hover:bg-sand transition-colors">
+                Inspect Full ACORD 25 Blueprint →
+              </button>
+            </div>
+          </div>
+
+          <!-- Right 3D Floating Isometric Stage -->
+          <div class="lg:col-span-6 stage-perspective" onmousemove="tiltHeroStage(event)" onmouseleave="resetHeroStage()">
+            <div id="hero-3d-card" class="stage-card-3d bg-espresso text-ivory rounded-3xl p-6 sm:p-8 border border-espresso/20 relative">
+              <!-- Top Stage Control Bar -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-ivory/15">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-copper"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald"></span>
+                  <span class="font-mono text-xs text-ivory/60 ml-2">ACORD_25_VANCE_HVAC.PDF</span>
+                </div>
+                <div class="flex p-1 rounded-xl bg-ivory/10 font-mono text-[11px]">
+                  <button id="btn-stage-verified" onclick="setStageMode('verified')" class="px-3 py-1 rounded-lg bg-copper text-ivory font-semibold">AI-Verified</button>
+                  <button id="btn-stage-raw" onclick="setStageMode('raw')" class="px-3 py-1 rounded-lg text-ivory/70 hover:text-ivory">Raw Scan</button>
+                </div>
+              </div>
+
+              <!-- Stage Mode A: AI-Verified Extraction -->
+              <div id="stage-view-verified" class="mt-6 space-y-4">
+                <div class="flex items-center justify-between bg-ivory/5 rounded-2xl p-4 border border-ivory/10">
+                  <div>
+                    <span class="font-mono text-[10px] text-emerald uppercase tracking-wider">✓ ENTITY &amp; W-9 MATCHED</span>
+                    <h3 class="font-serif text-xl mt-0.5">Vance HVAC &amp; Mechanical LLC</h3>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-emerald/25 text-emerald font-mono text-xs font-semibold">COMPLIANT</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 font-mono text-xs">
+                  <div class="p-3.5 rounded-xl bg-ivory/5 border border-ivory/10">
+                    <span class="text-ivory/50 block text-[10px]">GENERAL LIABILITY</span>
+                    <span class="text-base font-bold text-ivory mt-1 block">$2,000,000</span>
+                    <span class="text-emerald text-[10px]">✓ Meets $2M Trade Rule</span>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-ivory/5 border border-ivory/10">
+                    <span class="text-ivory/50 block text-[10px]">WORKERS' COMP</span>
+                    <span class="text-base font-bold text-ivory mt-1 block">STATUTORY</span>
+                    <span class="text-emerald text-[10px]">✓ $1M EL / No Exclusions</span>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-ivory/5 border border-ivory/10">
+                    <span class="text-ivory/50 block text-[10px]">ISO ENDORSEMENTS</span>
+                    <span class="text-sm font-bold text-copper mt-1 block">CG 20 10 + CG 20 37</span>
+                    <span class="text-ivory/65 text-[10px]">Attached PDF Verified</span>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-ivory/5 border border-ivory/10">
+                    <span class="text-ivory/50 block text-[10px]">AUTO RENEWAL CHASE</span>
+                    <span class="text-sm font-bold text-ivory mt-1 block">2027-04-18</span>
+                    <span class="text-ivory/65 text-[10px]">30-Day Notice Armed</span>
+                  </div>
+                </div>
+
+                <div class="float-badge-3d bg-ivory text-espresso rounded-2xl p-4 flex items-center justify-between shadow-lg">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emeraldTint text-emerald flex items-center justify-center font-mono font-bold text-sm">✓</div>
+                    <div>
+                      <div class="text-xs font-bold">Pay-App Draw #14 Cleared</div>
+                      <div class="font-mono text-[11px] text-stone">Audit Trail Hash: #8F92-ACORD25</div>
+                    </div>
+                  </div>
+                  <span class="font-mono text-xs font-semibold text-emerald">$0 Penalty Risk</span>
+                </div>
+              </div>
+
+              <!-- Stage Mode B: Raw ACORD 25 Document Bounding Boxes -->
+              <div id="stage-view-raw" class="hidden mt-6 space-y-3 font-mono text-xs">
+                <div class="p-4 rounded-xl bg-ivory text-espresso space-y-2.5">
+                  <div class="flex justify-between border-b border-espresso/15 pb-2">
+                    <span class="font-bold">ACORD 25 (2016/03)</span>
+                    <span class="text-copper">OCR CONFIDENCE: 99.4%</span>
+                  </div>
+                  <div class="p-2 rounded border border-emerald bg-emeraldTint/50">
+                    <span class="text-[10px] text-emerald block">BOX [124, 88] — INSURED</span>
+                    <strong>VANCE HVAC &amp; MECHANICAL LLC</strong>
+                  </div>
+                  <div class="p-2 rounded border border-copper bg-copper/10">
+                    <span class="text-[10px] text-copper block">BOX [310, 412] — POLICY LIMITS</span>
+                    EACH OCCURRENCE: $1,000,000 | GEN AGGREGATE: $2,000,000
+                  </div>
+                  <div class="p-2 rounded border border-emerald bg-emeraldTint/50">
+                    <span class="text-[10px] text-emerald block">PAGE 2 ATTACHMENT — ENDORSEMENT</span>
+                    ISO FORM CG 20 10 04 13 — ADDITIONAL INSURED CONFIRMED
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ARCHITECTURAL CONTINUOUS TICKER BAR -->
+      <div class="bg-espresso text-ivory py-3 overflow-hidden hairline-b select-none">
+        <div class="marquee-track font-mono text-xs tracking-wide flex items-center gap-10">
+          <span>• VERIFIED: VANCE HVAC MECHANICAL — $2M GL + CG 20 10 ENDORSEMENT</span>
+          <span class="text-copper">✦ PREVENTED: $38,400 WORKERS' COMP AUDIT PENALTY (EXPIRED SUB CAUGHT)</span>
+          <span>• VERIFIED: APEX ELECTRICAL GROUP — WAIVER OF SUBROGATION ACTIVE</span>
+          <span class="text-emerald">✓ AUTO-CHASE SENT: METRO PLUMBING CO. (EXPIRES IN 14 DAYS)</span>
+          <span>• VERIFIED: SUMMIT ROOFING LLC — $5M UMBRELLA LIMIT CONFIRMED</span>
+          <span class="text-copper">✦ FLAGGED: IRONWOOD CONCRETE — MISSING ADDITIONAL INSURED ENDORSEMENT</span>
+          <span>• VERIFIED: VANCE HVAC MECHANICAL — $2M GL + CG 20 10 ENDORSEMENT</span>
+          <span class="text-copper">✦ PREVENTED: $38,400 WORKERS' COMP AUDIT PENALTY (EXPIRED SUB CAUGHT)</span>
+        </div>
+      </div>
+
+      <!-- 4-STEP COMPLIANCE PIPELINE -->
+      <section class="max-w-7xl mx-auto px-6 py-24 hairline-b">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-copper mb-3">01 / Automated Workflow</p>
+            <h2 class="font-serif text-4xl md:text-5xl tracking-tight text-espresso">Zero manual chasing.<br>Audit-ready every morning.</h2>
+          </div>
+          <p class="text-stone max-w-md text-sm leading-relaxed">
+            Replace spreadsheets and forgotten calendar reminders with a continuous verification loop built for general contractors and multi-site operators.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-px bg-espresso/15 hairline rounded-2xl overflow-hidden">
+          <div class="bg-ivory p-8 flex flex-col justify-between hover:bg-sand/50 transition-colors">
+            <div>
+              <span class="font-mono text-xs text-copper font-semibold">STEP 01</span>
+              <h3 class="font-serif text-2xl mt-3 mb-3">Vendor Portal Intake</h3>
+              <p class="text-sm text-stone leading-relaxed">Upload a CSV of subcontractors. Each vendor receives a branded magic-link portal to drop their ACORD 25 PDF directly.</p>
+            </div>
+            <div class="mt-8 pt-4 hairline-t font-mono text-xs text-espresso/70">Avg. vendor upload: 42 sec</div>
+          </div>
+          <div class="bg-ivory p-8 flex flex-col justify-between hover:bg-sand/50 transition-colors">
+            <div>
+              <span class="font-mono text-xs text-copper font-semibold">STEP 02</span>
+              <h3 class="font-serif text-2xl mt-3 mb-3">Clause-Level OCR</h3>
+              <p class="text-sm text-stone leading-relaxed">Extracts General Liability, Auto, Umbrella, and Workers' Comp limits alongside named endorsements (CG 20 10 / CG 20 37).</p>
+            </div>
+            <div class="mt-8 pt-4 hairline-t font-mono text-xs text-espresso/70">18 policy checkpoints</div>
+          </div>
+          <div class="bg-ivory p-8 flex flex-col justify-between hover:bg-sand/50 transition-colors">
+            <div>
+              <span class="font-mono text-xs text-copper font-semibold">STEP 03</span>
+              <h3 class="font-serif text-2xl mt-3 mb-3">Autonomous Chase</h3>
+              <p class="text-sm text-stone leading-relaxed">Deficient or expiring certificates trigger automated 30, 15, and 7-day notices directly to the subcontractor and their broker.</p>
+            </div>
+            <div class="mt-8 pt-4 hairline-t font-mono text-xs text-espresso/70">94% renewal before expiry</div>
+          </div>
+          <div class="bg-ivory p-8 flex flex-col justify-between hover:bg-sand/50 transition-colors">
+            <div>
+              <span class="font-mono text-xs text-copper font-semibold">STEP 04</span>
+              <h3 class="font-serif text-2xl mt-3 mb-3">Audit Defense Vault</h3>
+              <p class="text-sm text-stone leading-relaxed">Generate a timestamped, carrier-ready compliance packet in one click when annual Workers' Comp auditors arrive.</p>
+            </div>
+            <div class="mt-8 pt-4 hairline-t font-mono text-xs text-emerald font-semibold">100% audit trail archived</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3D EDITORIAL BENTO GRID -->
+      <section class="max-w-7xl mx-auto px-6 py-24 hairline-b">
+        <div class="mb-14">
+          <p class="font-mono text-xs uppercase tracking-widest text-copper mb-3">02 / Precision Controls</p>
+          <h2 class="font-serif text-4xl md:text-5xl tracking-tight">Built to catch what human eyes miss.</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <div class="md:col-span-7 bg-espresso text-ivory rounded-3xl p-8 md:p-10 flex flex-col justify-between shadow-xl">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-copper/20 text-copper font-mono text-xs mb-6">ENDORSEMENT VERIFICATION</span>
+              <h3 class="font-serif text-3xl mb-4">Description-box promises aren't legal coverage.</h3>
+              <p class="text-ivory/75 text-sm leading-relaxed max-w-xl">
+                Brokers routinely type "Additional Insured" in the description box without attaching the actual CG 20 10 endorsement page. COIShield verifies attached endorsement forms so you aren't left exposed on job-site claims.
+              </p>
+            </div>
+            <div class="mt-8 grid grid-cols-3 gap-4 pt-6 border-t border-ivory/15 font-mono text-xs">
+              <div><span class="text-ivory/50 block">GL AGGREGATE</span><span class="text-lg text-ivory font-semibold">$2,000,000</span></div>
+              <div><span class="text-ivory/50 block">WORKERS COMP</span><span class="text-lg text-emerald font-semibold">STATUTORY</span></div>
+              <div><span class="text-ivory/50 block">WAIVER OF SUB</span><span class="text-lg text-copper font-semibold">VERIFIED</span></div>
+            </div>
+          </div>
+
+          <div class="md:col-span-5 bg-sand/70 hairline rounded-3xl p-8 md:p-10 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald/15 text-emerald font-mono text-xs mb-6">PAY-APP HOLD ALERTS</span>
+              <h3 class="font-serif text-3xl mb-4">Block payouts to lapsed vendors automatically.</h3>
+              <p class="text-stone text-sm leading-relaxed">
+                Sync compliance flags with your accounting team before monthly draw payouts go out. Never release funds to an uninsured crew again.
+              </p>
+            </div>
+            <div class="mt-8 bg-ivory hairline rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-mono text-stone">DRAW #08 HOLD</div>
+                <div class="font-semibold text-sm">Metro Framing Corp.</div>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-copper/15 text-copper font-mono text-xs font-semibold">GL EXPIRED 2D AGO</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE AUDIT PENALTY & ROI CALCULATOR -->
+      <section id="roi-section" class="max-w-7xl mx-auto px-6 py-24">
+        <div class="bg-sand/60 hairline rounded-3xl p-8 md:p-14">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-6 space-y-8">
+              <div>
+                <p class="font-mono text-xs uppercase tracking-widest text-copper mb-2">03 / Financial Impact Calculator</p>
+                <h2 class="font-serif text-3xl md:text-4xl">Calculate your annual Workers' Comp audit exposure.</h2>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-sm font-medium mb-2">
+                  <span>Active Subcontractors / Vendors</span>
+                  <span id="calc-subs-val" class="font-mono font-bold text-copper">65 vendors</span>
+                </div>
+                <input id="calc-subs" type="range" min="15" max="250" value="65" oninput="updateROICalc()" class="w-full accent-[#D45B38] cursor-pointer" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-sm font-medium mb-2">
+                  <span>Avg. Annual Subcontract Spend per Vendor</span>
+                  <span id="calc-spend-val" class="font-mono font-bold text-copper">$45,000</span>
+                </div>
+                <input id="calc-spend" type="range" min="10000" max="150000" step="5000" value="45000" oninput="updateROICalc()" class="w-full accent-[#D45B38] cursor-pointer" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-sm font-medium mb-2">
+                  <span>Estimated Lapsed / Missing COI Rate</span>
+                  <span id="calc-lapse-val" class="font-mono font-bold text-copper">12%</span>
+                </div>
+                <input id="calc-lapse" type="range" min="5" max="30" value="12" oninput="updateROICalc()" class="w-full accent-[#D45B38] cursor-pointer" />
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 bg-espresso text-ivory rounded-2xl p-8 md:p-10 space-y-6">
+              <div class="flex items-center justify-between pb-4 border-b border-ivory/15">
+                <span class="font-mono text-xs uppercase tracking-wider text-ivory/60">Annual Exposure Breakdown</span>
+                <span class="font-mono text-xs text-emerald">8.5% AVG WC AUDIT SURCHARGE</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-6">
+                <div>
+                  <span class="text-xs text-ivory/60 block mb-1">Uninsured Sub Spend</span>
+                  <span id="calc-uninsured" class="font-mono text-2xl font-bold text-ivory">$351,000</span>
+                </div>
+                <div>
+                  <span class="text-xs text-ivory/60 block mb-1">Est. Audit Penalty Risk</span>
+                  <span id="calc-penalty" class="font-mono text-2xl font-bold text-copper">$29,835 / yr</span>
+                </div>
+                <div>
+                  <span class="text-xs text-ivory/60 block mb-1">Admin Hours Saved</span>
+                  <span id="calc-hours" class="font-mono text-2xl font-bold text-ivory">390 hrs / yr</span>
+                </div>
+                <div>
+                  <span class="text-xs text-ivory/60 block mb-1">Net Annual Savings vs Fee</span>
+                  <span id="calc-net" class="font-mono text-2xl font-bold text-emerald">+$31,435 / yr</span>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-ivory/15 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-ivory/70">Test on your real certificates with zero commitment.</p>
+                <button onclick="openAuditModal()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-copper text-ivory font-medium text-sm hover:opacity-90 transition-all">
+                  Run Free 20-COI Audit →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 02: LIVE COMPLIANCE VAULT (WORKING SAAS WORKSPACE)   -->
+    <!-- ========================================================= -->
+    <div id="page-vault" class="page-section hidden max-w-7xl mx-auto px-6 py-12">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+        <div>
+          <div class="flex items-center gap-2 font-mono text-xs text-emerald mb-2">
+            <span class="w-2 h-2 rounded-full bg-emerald animate-pulse"></span> LIVE WORKSPACE — HARBORLINE CONSTRUCTION GROUP
+          </div>
+          <h1 class="font-serif text-4xl text-espresso">Subcontractor Compliance Vault</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="simulatePdfDrop()" id="btn-sim-drop" class="px-5 py-3 rounded-xl bg-espresso text-ivory text-sm font-medium hover:bg-copper transition-colors flex items-center gap-2">
+            <span>+ Simulate ACORD 25 PDF Drop</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SCAN PROGRESS BAR -->
+      <div id="scan-banner" class="hidden mb-8 bg-sand hairline rounded-2xl p-5">
+        <div class="flex items-center justify-between text-xs font-mono mb-2">
+          <span id="scan-status-text" class="text-espresso font-semibold">OCR Parsing ACORD 25 (2016/03) Form Fields...</span>
+          <span id="scan-pct" class="text-copper font-bold">0%</span>
+        </div>
+        <div class="w-full h-2 bg-espresso/10 rounded-full overflow-hidden">
+          <div id="scan-bar" class="h-full bg-copper transition-all duration-200" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- KPI STRIP -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="bg-sand/50 hairline rounded-2xl p-5">
+          <span class="font-mono text-xs text-stone">TOTAL VENDORS</span>
+          <div id="kpi-total" class="font-serif text-3xl mt-1">6</div>
+        </div>
+        <div class="bg-sand/50 hairline rounded-2xl p-5">
+          <span class="font-mono text-xs text-emerald">AUDIT COMPLIANT</span>
+          <div id="kpi-compliant" class="font-serif text-3xl text-emerald mt-1">4</div>
+        </div>
+        <div class="bg-sand/50 hairline rounded-2xl p-5">
+          <span class="font-mono text-xs text-copper">DEFICIENT / EXPIRED</span>
+          <div id="kpi-flagged" class="font-serif text-3xl text-copper mt-1">2</div>
+        </div>
+        <div class="bg-sand/50 hairline rounded-2xl p-5">
+          <span class="font-mono text-xs text-stone">PROTECTED EXPOSURE</span>
+          <div class="font-serif text-3xl mt-1">$1.42M</div>
+        </div>
+      </div>
+
+      <!-- SEARCH & FILTERS -->
+      <div class="flex flex-col sm:flex-row justify-between gap-4 mb-6">
+        <input id="vault-search" type="text" oninput="renderVaultTable()" placeholder="Search vendor, trade, or policy #..." class="px-4 py-2.5 rounded-xl bg-ivory hairline text-sm w-full sm:w-80 focus:outline-none focus:border-copper" />
+        <div class="flex flex-wrap gap-2 font-mono text-xs">
+          <button onclick="setVaultFilter('ALL')" id="flt-ALL" class="px-3.5 py-2 rounded-lg bg-espresso text-ivory">All</button>
+          <button onclick="setVaultFilter('Compliant')" id="flt-Compliant" class="px-3.5 py-2 rounded-lg bg-sand text-espresso">Compliant</button>
+          <button onclick="setVaultFilter('Expiring Soon')" id="flt-Expiring Soon" class="px-3.5 py-2 rounded-lg bg-sand text-espresso">Expiring</button>
+          <button onclick="setVaultFilter('Non-Compliant')" id="flt-Non-Compliant" class="px-3.5 py-2 rounded-lg bg-sand text-espresso">Deficient</button>
+        </div>
+      </div>
+
+      <!-- VENDOR TABLE -->
+      <div class="bg-ivory hairline rounded-2xl overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="hairline-b bg-sand/40 font-mono text-xs text-stone uppercase">
+              <th class="py-4 px-5">Subcontractor</th>
+              <th class="py-4 px-5">Trade</th>
+              <th class="py-4 px-5">GL Limit</th>
+              <th class="py-4 px-5">Workers' Comp</th>
+              <th class="py-4 px-5">Expiry Date</th>
+              <th class="py-4 px-5">Status</th>
+              <th class="py-4 px-5 text-right">Inspect</th>
+            </tr>
+          </thead>
+          <tbody id="vault-tbody" class="divide-y divide-espresso/10 text-sm"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 03: ACORD 25 ANATOMY & SECURITY                      -->
+    <!-- ========================================================= -->
+    <div id="page-anatomy" class="page-section hidden max-w-7xl mx-auto px-6 py-12">
+      <div class="mb-12">
+        <p class="font-mono text-xs uppercase tracking-widest text-copper mb-2">Interactive Clause Inspector</p>
+        <h1 class="font-serif text-4xl md:text-5xl">Anatomy of a Compliant ACORD 25</h1>
+        <p class="text-stone text-sm mt-3 max-w-2xl">Click any numbered checkpoint below to see how COIShield validates carrier limits and catches hidden policy exclusions.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 bg-sand/50 hairline rounded-3xl p-6 md:p-8 space-y-4">
+          <div class="flex justify-between items-center pb-4 hairline-b font-mono text-xs">
+            <span class="font-bold">ACORD 25 (2016/03) — CERTIFICATE OF LIABILITY INSURANCE</span>
+            <span class="text-emerald">5 CRITICAL CHECKPOINTS</span>
+          </div>
+
+          <div onclick="selectHotspot(0)" id="hs-card-0" class="p-4 rounded-xl bg-ivory border-2 border-copper cursor-pointer transition-all">
+            <div class="flex justify-between font-mono text-xs"><span class="text-copper font-bold">[01] INSURED ENTITY &amp; DBA MATCH</span><span>PASS</span></div>
+            <p class="text-sm font-medium mt-1">Vance HVAC &amp; Mechanical LLC (Matches W-9 Legal Name)</p>
+          </div>
+
+          <div onclick="selectHotspot(1)" id="hs-card-1" class="p-4 rounded-xl bg-ivory hairline cursor-pointer hover:border-copper transition-all">
+            <div class="flex justify-between font-mono text-xs"><span class="text-copper font-bold">[02] COMMERCIAL GENERAL LIABILITY LIMITS</span><span>$1M / $2M</span></div>
+            <p class="text-sm font-medium mt-1">Each Occurrence: $1,000,000 | General Aggregate: $2,000,000 (Per Project)</p>
+          </div>
+
+          <div onclick="selectHotspot(2)" id="hs-card-2" class="p-4 rounded-xl bg-ivory hairline cursor-pointer hover:border-copper transition-all">
+            <div class="flex justify-between font-mono text-xs"><span class="text-copper font-bold">[03] ADDITIONAL INSURED &amp; SUBROGATION</span><span>CG 20 10</span></div>
+            <p class="text-sm font-medium mt-1">ADDL INSD = Y | SUBR WVD = Y + Endorsement Form Attached</p>
+          </div>
+
+          <div onclick="selectHotspot(3)" id="hs-card-3" class="p-4 rounded-xl bg-ivory hairline cursor-pointer hover:border-copper transition-all">
+            <div class="flex justify-between font-mono text-xs"><span class="text-copper font-bold">[04] WORKERS' COMPENSATION &amp; EL</span><span>STATUTORY</span></div>
+            <p class="text-sm font-medium mt-1">Statutory Limits Checked + $1,000,000 Employers' Liability (No Officer Exclusion)</p>
+          </div>
+
+          <div onclick="selectHotspot(4)" id="hs-card-4" class="p-4 rounded-xl bg-ivory hairline cursor-pointer hover:border-copper transition-all">
+            <div class="flex justify-between font-mono text-xs"><span class="text-copper font-bold">[05] CERTIFICATE HOLDER &amp; NOTICE</span><span>30-DAY NOTICE</span></div>
+            <p class="text-sm font-medium mt-1">Exact Project Owner &amp; GC Address + 30-Day Written Cancellation Clause</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-espresso text-ivory rounded-3xl p-8 md:p-10 sticky top-24">
+          <span id="hs-detail-tag" class="font-mono text-xs text-copper uppercase">CHECKPOINT 01</span>
+          <h3 id="hs-detail-title" class="font-serif text-3xl mt-2 mb-4">Legal Entity &amp; W-9 Cross-Match</h3>
+          <p id="hs-detail-desc" class="text-ivory/80 text-sm leading-relaxed mb-6">
+            If a subcontractor signs a contract as "Vance Mechanical LLC" but their COI lists "Vance Holdings Inc.", the carrier can deny coverage on a job-site claim. COIShield cross-checks the exact insured name against your vendor master file.
+          </p>
+          <div class="p-4 rounded-xl bg-ivory/10 font-mono text-xs space-y-2">
+            <div class="text-emerald">✓ Automated Rule Active</div>
+            <div id="hs-detail-rule" class="text-ivory/75">Fuzzy match threshold: 98% legal name + FEIN verification.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 04: PRICING & ROI                                    -->
+    <!-- ========================================================= -->
+    <div id="page-pricing" class="page-section hidden max-w-7xl mx-auto px-6 py-12">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <p class="font-mono text-xs uppercase tracking-widest text-copper mb-2">Transparent Flat-Rate Pricing</p>
+        <h1 class="font-serif text-4xl md:text-5xl mb-4">Less than one-third the cost of a junior coordinator.</h1>
+        <div class="inline-flex items-center gap-2 p-1.5 rounded-xl bg-sand hairline mt-4 font-mono text-xs">
+          <button onclick="setBilling('monthly')" id="bill-monthly" class="px-4 py-2 rounded-lg bg-espresso text-ivory">Monthly</button>
+          <button onclick="setBilling('annual')" id="bill-annual" class="px-4 py-2 rounded-lg text-espresso">Annual (Save 20%)</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto mb-20">
+        <div class="bg-ivory hairline rounded-3xl p-8 md:p-10 flex flex-col justify-between">
+          <div>
+            <span class="font-mono text-xs text-stone">GROWTH TIER</span>
+            <h3 class="font-serif text-3xl mt-2">Regional Contractor</h3>
+            <div class="my-6 flex items-baseline gap-2">
+              <span id="price-growth" class="font-serif text-5xl font-bold">$1,200</span>
+              <span class="font-mono text-xs text-stone">/ month</span>
+            </div>
+            <ul class="space-y-3 text-sm text-espresso/85">
+              <li>✓ Up to 75 active subcontractors / vendors</li>
+              <li>✓ Automated ACORD 25 OCR &amp; endorsement verification</li>
+              <li>✓ Branded vendor self-upload magic portal</li>
+              <li>✓ Automated 30 / 15 / 7-day email &amp; SMS chase</li>
+              <li>✓ 1-Click Workers' Comp Audit Defense PDF packets</li>
+            </ul>
+          </div>
+          <button onclick="openAuditModal()" class="mt-8 w-full py-3.5 rounded-xl bg-espresso text-ivory font-medium text-sm hover:bg-copper transition-colors">
+            Start with Free 20-COI Audit
+          </button>
+        </div>
+
+        <div class="bg-espresso text-ivory rounded-3xl p-8 md:p-10 flex flex-col justify-between shadow-2xl">
+          <div>
+            <div class="flex justify-between items-center">
+              <span class="font-mono text-xs text-copper">SCALE TIER</span>
+              <span class="px-3 py-1 rounded-full bg-copper/20 text-copper font-mono text-xs">MOST POPULAR</span>
+            </div>
+            <h3 class="font-serif text-3xl mt-2">Multi-Site &amp; Enterprise</h3>
+            <div class="my-6 flex items-baseline gap-2">
+              <span id="price-scale" class="font-serif text-5xl font-bold">$1,800</span>
+              <span class="font-mono text-xs text-ivory/60">/ month</span>
+            </div>
+            <ul class="space-y-3 text-sm text-ivory/85">
+              <li>✓ Up to 250 active subcontractors across unlimited projects</li>
+              <li>✓ Custom trade-specific coverage rules (Roofing vs Janitorial)</li>
+              <li>✓ Accounting Pay-App Hold alerts &amp; CSV/API export</li>
+              <li>✓ Dedicated compliance onboarding &amp; historical bulk import</li>
+              <li>✓ Priority SLA support + multi-entity workspaces</li>
+            </ul>
+          </div>
+          <button onclick="openAuditModal()" class="mt-8 w-full py-3.5 rounded-xl bg-copper text-ivory font-medium text-sm hover:opacity-90 transition-all">
+            Book Pilot &amp; Free Audit →
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- SLIDE-OVER VENDOR POLICY INSPECTOR DRAWER -->
+  <div id="vendor-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeVendorDrawer()" class="absolute inset-0 bg-espresso/50 backdrop-blur-xs"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-ivory p-8 overflow-y-auto shadow-2xl flex flex-col justify-between">
+      <div>
+        <div class="flex justify-between items-center pb-4 hairline-b">
+          <span class="font-mono text-xs text-copper">POLICY INSPECTOR</span>
+          <button onclick="closeVendorDrawer()" class="font-mono text-xs px-3 py-1 rounded-lg bg-sand">ESC / CLOSE</button>
+        </div>
+        <h2 id="drw-name" class="font-serif text-3xl mt-5">Vendor Name</h2>
+        <p id="drw-trade" class="font-mono text-xs text-stone mt-1">Trade Category</p>
+
+        <div class="mt-6 p-4 rounded-2xl bg-sand/60 hairline space-y-3 font-mono text-xs">
+          <div class="flex justify-between"><span class="text-stone">GENERAL LIABILITY:</span><span id="drw-gl" class="font-bold"></span></div>
+          <div class="flex justify-between"><span class="text-stone">WORKERS' COMP:</span><span id="drw-wc" class="font-bold"></span></div>
+          <div class="flex justify-between"><span class="text-stone">ENDORSEMENT CG 20 10:</span><span id="drw-end" class="font-bold"></span></div>
+          <div class="flex justify-between"><span class="text-stone">EXPIRATION DATE:</span><span id="drw-exp" class="font-bold"></span></div>
+        </div>
+
+        <div id="drw-issue-box" class="mt-6 p-4 rounded-2xl bg-copper/10 border border-copper/30 text-sm text-espresso">
+          <strong class="font-mono text-xs text-copper block mb-1">AUDIT FINDING:</strong>
+          <span id="drw-issue"></span>
+        </div>
+      </div>
+
+      <div class="pt-6 hairline-t space-y-3 mt-8">
+        <button onclick="triggerRenewalChase()" class="w-full py-3 rounded-xl bg-espresso text-ivory text-sm font-medium hover:bg-copper transition-colors">
+          Send Automated Broker Renewal Chase
+        </button>
+        <button onclick="downloadAuditPacket()" class="w-full py-3 rounded-xl bg-sand text-espresso text-sm font-medium hover:bg-espresso/10 transition-colors">
+          Download Carrier Audit Packet (PDF)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FREE 20-COI AUDIT MODAL -->
+  <div id="audit-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeAuditModal()" class="absolute inset-0 bg-espresso/60 backdrop-blur-xs"></div>
+    <div class="relative bg-ivory hairline rounded-3xl max-w-md w-full p-8 shadow-2xl">
+      <div class="flex justify-between items-center mb-4">
+        <span class="font-mono text-xs text-copper">ZERO-RISK PILOT</span>
+        <button onclick="closeAuditModal()" class="font-mono text-xs text-stone">✕</button>
+      </div>
+      <h3 class="font-serif text-3xl mb-2">Free 20-COI Audit</h3>
+      <p class="text-sm text-stone mb-6">Send up to 20 subcontractor PDFs. Within 24 hours, receive a complete gap &amp; audit exposure report.</p>
+      <form onsubmit="submitAuditForm(event)" class="space-y-4">
+        <input required type="text" placeholder="Company Name (e.g., Apex Builders)" class="w-full px-4 py-3 rounded-xl bg-sand/50 hairline text-sm" />
+        <input required type="email" placeholder="Work Email (controller@company.com)" class="w-full px-4 py-3 rounded-xl bg-sand/50 hairline text-sm" />
+        <input required type="number" placeholder="Approx. Active Subcontractors (e.g., 50)" class="w-full px-4 py-3 rounded-xl bg-sand/50 hairline text-sm" />
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-copper text-ivory font-medium text-sm hover:opacity-90">
+          Request Secure Upload Link →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-6 z-50 hidden bg-espresso text-ivory px-5 py-3.5 rounded-xl shadow-xl font-mono text-xs border border-ivory/15"></div>
+
+  <script>
+    const vendors = [
+      { id: 1, name: "Vance HVAC & Mechanical", trade: "HVAC / Sheet Metal", gl: "$2,000,000", wc: "Statutory ($1M EL)", end: "Verified (CG 20 10)", exp: "2027-04-18", status: "Compliant", issue: "All policy limits and Additional Insured endorsements verified." },
+      { id: 2, name: "Metro Plumbing & Piping", trade: "Plumbing", gl: "$1,000,000", wc: "Statutory ($1M EL)", end: "Verified (CG 20 10)", exp: "2026-12-21", status: "Expiring Soon", issue: "GL & WC policies expire in 13 days. Auto-chase #2 queued." },
+      { id: 3, name: "Ironwood Concrete Corp.", trade: "Structural Concrete", gl: "$1,000,000", wc: "Officer Excluded", end: "Missing Form", exp: "2026-11-30", status: "Non-Compliant", issue: "Policy expired 8 days ago & CG 20 10 endorsement page missing. Hold draw payout." },
+      { id: 4, name: "Apex Electrical Group", trade: "Commercial Electrical", gl: "$2,000,000", wc: "Statutory ($1M EL)", end: "Verified (CG 20 37)", exp: "2027-06-09", status: "Compliant", issue: "Completed Operations & Waiver of Subrogation active." },
+      { id: 5, name: "Summit Roofing Systems", trade: "Commercial Roofing", gl: "$1,000,000 (Req $2M)", wc: "Statutory ($1M EL)", end: "Verified", exp: "2027-02-14", status: "Non-Compliant", issue: "Roofing trade requires $2M Each Occurrence; broker uploaded $1M limit." },
+      { id: 6, name: "ClearView Glazing LLC", trade: "Curtain Wall / Glass", gl: "$2,000,000", wc: "Statutory ($1M EL)", end: "Verified (CG 20 10)", exp: "2027-05-02", status: "Compliant", issue: "Full compliance verified." }
+    ];
+
+    const hotspots = [
+      { tag: "CHECKPOINT 01", title: "Legal Entity & W-9 Cross-Match", desc: "If a subcontractor signs a contract as 'Vance Mechanical LLC' but their COI lists 'Vance Holdings Inc.', the carrier can deny coverage on a job-site claim. COIShield matches exact legal names and FEINs.", rule: "Fuzzy match threshold: 98% legal name + W-9 verification." },
+      { tag: "CHECKPOINT 02", title: "Trade-Specific GL Limit Rules", desc: "High-risk trades like roofing, excavation, and electrical require higher umbrella/occurrence limits than painting. COIShield enforces custom limit rules per trade.", rule: "Auto-flags policies below $1M/$2M or trade-specific umbrella minimums." },
+      { tag: "CHECKPOINT 03", title: "Endorsement Page Verification", desc: "Text in the ACORD description box does not amend a policy. Our parser scans attached endorsement PDFs for ISO forms CG 20 10, CG 20 37, and Waiver of Subrogation.", rule: "Requires physical endorsement form attachment, not description-box text." },
+      { tag: "CHECKPOINT 04", title: "Workers' Comp & Officer Exclusions", desc: "Uninsured sole proprietors or excluded officers automatically get billed to your policy during annual Workers' Comp audits at 8%–14% of contract value.", rule: "Detects proprietor/partner exclusions and flags audit surcharge exposure." },
+      { tag: "CHECKPOINT 05", title: "Certificate Holder & Notice Clause", desc: "Verifies exact project entity naming in the Certificate Holder box and checks for 30-day advance written cancellation notice.", rule: "Exact project entity string match enforced." }
+    ];
+
+    let currentFilter = "ALL";
+    let selectedVendor = null;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 3400);
+    }
+
+    function switchPage(pageId) {
+      document.querySelectorAll(".page-section").forEach(el => el.classList.add("hidden"));
+      const target = document.getElementById("page-" + pageId);
+      if (target) target.classList.remove("hidden");
+      document.querySelectorAll("[data-nav]").forEach(btn => {
+        const active = btn.getAttribute("data-nav") === pageId;
+        btn.classList.toggle("bg-espresso", active);
+        btn.classList.toggle("text-ivory", active);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function tiltHeroStage(e) {
+      const card = document.getElementById("hero-3d-card");
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `rotateY(${x * 9}deg) rotateX(${-y * 9}deg)`;
+    }
+
+    function resetHeroStage() {
+      const card = document.getElementById("hero-3d-card");
+      if (card) card.style.transform = "rotateY(0deg) rotateX(0deg)";
+    }
+
+    function setStageMode(mode) {
+      const isVer = mode === "verified";
+      document.getElementById("stage-view-verified").classList.toggle("hidden", !isVer);
+      document.getElementById("stage-view-raw").classList.toggle("hidden", isVer);
+      document.getElementById("btn-stage-verified").className = isVer ? "px-3 py-1 rounded-lg bg-copper text-ivory font-semibold" : "px-3 py-1 rounded-lg text-ivory/70 hover:text-ivory";
+      document.getElementById("btn-stage-raw").className = !isVer ? "px-3 py-1 rounded-lg bg-copper text-ivory font-semibold" : "px-3 py-1 rounded-lg text-ivory/70 hover:text-ivory";
+    }
+
+    function updateHeroPreview() {
+      const subs = Number(document.getElementById("hero-sub-input")?.value || 60);
+      const est = Math.round(subs * 45000 * 0.12 * 0.085);
+      document.getElementById("hero-risk-out").textContent = "$" + est.toLocaleString() + "/yr";
+    }
+
+    function openAuditModal() { document.getElementById("audit-modal")?.classList.remove("hidden"); }
+    function closeAuditModal() { document.getElementById("audit-modal")?.classList.add("hidden"); }
+
+    function submitAuditForm(e) {
+      e.preventDefault();
+      closeAuditModal();
+      showToast("✓ Audit workspace created! Upload link sent to your email.");
+    }
+
+    function updateROICalc() {
+      const subs = Number(document.getElementById("calc-subs")?.value || 65);
+      const spend = Number(document.getElementById("calc-spend")?.value || 45000);
+      const lapse = Number(document.getElementById("calc-lapse")?.value || 12);
+      document.getElementById("calc-subs-val").textContent = subs + " vendors";
+      document.getElementById("calc-spend-val").textContent = "$" + spend.toLocaleString();
+      document.getElementById("calc-lapse-val").textContent = lapse + "%";
+      const uninsured = Math.round(subs * spend * (lapse / 100));
+      const penalty = Math.round(uninsured * 0.085);
+      const hours = subs * 6;
+      const net = penalty + Math.round(hours * 45) - 18000;
+      document.getElementById("calc-uninsured").textContent = "$" + uninsured.toLocaleString();
+      document.getElementById("calc-penalty").textContent = "$" + penalty.toLocaleString() + " / yr";
+      document.getElementById("calc-hours").textContent = hours + " hrs / yr";
+      document.getElementById("calc-net").textContent = (net >= 0 ? "+$" : "-$") + Math.abs(net).toLocaleString() + " / yr";
+    }
+
+    function setVaultFilter(flt) {
+      currentFilter = flt;
+      ["ALL", "Compliant", "Expiring Soon", "Non-Compliant"].forEach(k => {
+        const b = document.getElementById("flt-" + k);
+        if (b) {
+          b.className = k === flt ? "px-3.5 py-2 rounded-lg bg-espresso text-ivory" : "px-3.5 py-2 rounded-lg bg-sand text-espresso";
+        }
+      });
+      renderVaultTable();
+    }
+
+    function renderVaultTable() {
+      const tbody = document.getElementById("vault-tbody");
+      if (!tbody) return;
+      const q = (document.getElementById("vault-search")?.value || "").toLowerCase();
+      const filtered = vendors.filter(v => {
+        const matchFlt = currentFilter === "ALL" || v.status === currentFilter;
+        const matchQ = v.name.toLowerCase().includes(q) || v.trade.toLowerCase().includes(q);
+        return matchFlt && matchQ;
+      });
+
+      document.getElementById("kpi-total").textContent = vendors.length;
+      document.getElementById("kpi-compliant").textContent = vendors.filter(v => v.status === "Compliant").length;
+      document.getElementById("kpi-flagged").textContent = vendors.filter(v => v.status !== "Compliant").length;
+
+      tbody.innerHTML = filtered.map(v => {
+        const badge = v.status === "Compliant"
+          ? "bg-emerald/15 text-emerald"
+          : v.status === "Expiring Soon"
+          ? "bg-amber-500/15 text-amber-800"
+          : "bg-copper/15 text-copper";
+        return `<tr onclick="openVendorDrawer(${v.id})" class="hover:bg-sand/40 cursor-pointer transition-colors">
+          <td class="py-4 px-5 font-medium">${v.name}</td>
+          <td class="py-4 px-5 text-stone">${v.trade}</td>
+          <td class="py-4 px-5 font-mono text-xs">${v.gl}</td>
+          <td class="py-4 px-5 font-mono text-xs">${v.wc}</td>
+          <td class="py-4 px-5 font-mono text-xs">${v.exp}</td>
+          <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full font-mono text-xs font-semibold ${badge}">${v.status}</span></td>
+          <td class="py-4 px-5 text-right font-mono text-xs text-copper">Inspect →</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function openVendorDrawer(id) {
+      selectedVendor = vendors.find(v => v.id === id);
+      if (!selectedVendor) return;
+      document.getElementById("drw-name").textContent = selectedVendor.name;
+      document.getElementById("drw-trade").textContent = selectedVendor.trade;
+      document.getElementById("drw-gl").textContent = selectedVendor.gl;
+      document.getElementById("drw-wc").textContent = selectedVendor.wc;
+      document.getElementById("drw-end").textContent = selectedVendor.end;
+      document.getElementById("drw-exp").textContent = selectedVendor.exp;
+      document.getElementById("drw-issue").textContent = selectedVendor.issue;
+      document.getElementById("vendor-drawer").classList.remove("hidden");
+    }
+
+    function closeVendorDrawer() { document.getElementById("vendor-drawer")?.classList.add("hidden"); }
+    function triggerRenewalChase() { showToast("✓ Automated renewal notice dispatched to broker for " + selectedVendor.name); }
+    function downloadAuditPacket() { showToast("✓ Timestamped Audit Defense PDF generated for " + selectedVendor.name); }
+
+    function simulatePdfDrop() {
+      const banner = document.getElementById("scan-banner");
+      const bar = document.getElementById("scan-bar");
+      const pct = document.getElementById("scan-pct");
+      banner.classList.remove("hidden");
+      let p = 0;
+      const iv = setInterval(() => {
+        p += 20;
+        bar.style.width = p + "%";
+        pct.textContent = p + "%";
+        if (p >= 100) {
+          clearInterval(iv);
+          setTimeout(() => {
+            banner.classList.add("hidden");
+            vendors.unshift({
+              id: Date.now(),
+              name: "Pacific Steel Erectors Inc.",
+              trade: "Structural Steel",
+              gl: "$2,000,000",
+              wc: "Statutory ($1M EL)",
+              end: "Verified (CG 20 10)",
+              exp: "2027-08-15",
+              status: "Compliant",
+              issue: "Newly scanned ACORD 25 verified with CG 20 10 & CG 20 37."
+            });
+            renderVaultTable();
+            showToast("✓ Pacific Steel Erectors Inc. parsed & verified in 1.4s");
+          }, 300);
+        }
+      }, 220);
+    }
+
+    function selectHotspot(idx) {
+      const h = hotspots[idx];
+      document.getElementById("hs-detail-tag").textContent = h.tag;
+      document.getElementById("hs-detail-title").textContent = h.title;
+      document.getElementById("hs-detail-desc").textContent = h.desc;
+      document.getElementById("hs-detail-rule").textContent = h.rule;
+      hotspots.forEach((_, i) => {
+        const card = document.getElementById("hs-card-" + i);
+        if (card) card.className = i === idx
+          ? "p-4 rounded-xl bg-ivory border-2 border-copper cursor-pointer transition-all"
+          : "p-4 rounded-xl bg-ivory hairline cursor-pointer hover:border-copper transition-all";
+      });
+    }
+
+    function setBilling(mode) {
+      document.getElementById("bill-monthly").className = mode === "monthly" ? "px-4 py-2 rounded-lg bg-espresso text-ivory" : "px-4 py-2 rounded-lg text-espresso";
+      document.getElementById("bill-annual").className = mode === "annual" ? "px-4 py-2 rounded-lg bg-espresso text-ivory" : "px-4 py-2 rounded-lg text-espresso";
+      document.getElementById("price-growth").textContent = mode === "annual" ? "$960" : "$1,200";
+      document.getElementById("price-scale").textContent = mode === "annual" ? "$1,440" : "$1,800";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderVaultTable();
+      updateROICalc();
+      if (window.gsap) {
+        gsap.from(".hero-stagger > *", { y: 18, opacity: 0, duration: 0.65, stagger: 0.08, ease: "power2.out" });
+      }
+    });
+  </script>
+</body>
+</html>
