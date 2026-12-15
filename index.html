@@ -84,51 +84,36 @@
       width: max-content;
       animation: marqueeScroll 32s linear infinite;
     }
-    .marquee-track:hover {
-      animation-play-state: paused;
-    }
+    .marquee-track:hover { animation-play-state: paused; }
+    .mobile-nav-track { scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+    .mobile-nav-track::-webkit-scrollbar { display:none; }
+    .nav-pill { padding:10px 13px; border-radius:10px; color:#181512; background:rgba(236,230,218,.72); white-space:nowrap; transition:all .18s; }
+    .nav-pill[aria-current="page"] { color:#F5F2EB; background:#181512; }
+    .menu-link { display:flex; justify-content:space-between; align-items:center; width:100%; padding:14px 15px; border:1px solid rgba(24,21,18,.12); border-radius:14px; text-align:left; font-size:14px; font-weight:600; background:rgba(236,230,218,.35); }
+    .menu-link:hover { background:#ECE6DA; border-color:rgba(212,91,56,.45); }
+    .menu-link span { color:#D45B38; font-size:18px; }
+    .tool-card { display:flex; flex-direction:column; min-height:220px; padding:24px; border:1px solid rgba(24,21,18,.14); border-radius:22px; background:#FAF8F3; text-align:left; transition:transform .2s,box-shadow .2s,border-color .2s; }
+    .tool-card:hover { transform:translateY(-4px); border-color:rgba(212,91,56,.55); box-shadow:0 18px 42px -25px rgba(24,21,18,.35); }
+    @media(max-width:767px){body{font-size:16px}.page-section p{font-size:15px;line-height:1.7}.page-section li{font-size:14px;line-height:1.6}.page-section button{min-height:42px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
 </head>
 <body class="paper-grain antialiased selection:bg-copper selection:text-ivory pb-20 md:pb-0">
 
-  <!-- TOP ARCHITECTURAL NAVIGATION -->
-  <header class="sticky top-0 z-40 bg-ivory/90 backdrop-blur-md hairline-b">
-    <div class="max-w-7xl mx-auto px-6 h-18 py-3.5 flex items-center justify-between gap-4">
-      <!-- Brand Identity -->
-      <button onclick="switchPage('overview')" class="flex items-center gap-3 text-left group">
-        <div class="w-9 h-9 rounded-xl bg-espresso text-ivory flex items-center justify-center font-serif font-bold text-lg tracking-tight group-hover:bg-copper transition-colors">
-          C
-        </div>
-        <div>
-          <span class="font-serif font-bold text-xl tracking-tight block leading-none">COIShield</span>
-          <span class="font-mono text-[10px] tracking-widest text-stone uppercase">Audit-Grade FinOps</span>
-        </div>
-      </button>
-
-      <!-- Desktop Multi-Page Navigation -->
-      <nav class="hidden md:flex items-center gap-1.5 p-1 rounded-xl bg-sand/70 hairline font-mono text-xs">
-        <button data-nav="overview" onclick="switchPage('overview')" class="px-3.5 py-2 rounded-lg bg-espresso text-ivory transition-colors">01. Overview</button>
-        <button data-nav="vault" onclick="switchPage('vault')" class="px-3.5 py-2 rounded-lg text-espresso hover:bg-espresso/10 transition-colors">02. Live Vault</button>
-        <button data-nav="anatomy" onclick="switchPage('anatomy')" class="px-3.5 py-2 rounded-lg text-espresso hover:bg-espresso/10 transition-colors">03. ACORD 25 Anatomy</button>
-        <button data-nav="pricing" onclick="switchPage('pricing')" class="px-3.5 py-2 rounded-lg text-espresso hover:bg-espresso/10 transition-colors">04. Pricing &amp; ROI</button>
+  <!-- SIMPLE, RESPONSIVE PRODUCT NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-xl hairline-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <button onclick="switchPage('overview')" class="flex items-center gap-2.5 text-left group shrink-0" aria-label="COIShield home"><span class="w-10 h-10 rounded-xl bg-espresso text-ivory flex items-center justify-center font-serif font-bold text-xl group-hover:bg-copper">C</span><span><span class="font-serif font-bold text-xl block leading-none">COIShield</span><span class="font-mono text-[11px] tracking-widest text-stone uppercase">Subcontractor compliance</span></span></button>
+      <nav class="hidden lg:flex items-center gap-1 p-1 rounded-xl bg-sand/70 hairline font-mono text-[11px]">
+        <button data-nav="vault" onclick="switchPage('vault')" class="nav-pill">01. Vendor Vault</button><button data-nav="anatomy" onclick="switchPage('anatomy')" class="nav-pill">02. COI Scanner</button><button data-nav="renewals" onclick="switchPage('renewals')" class="nav-pill">03. Renewal Tracker</button><button data-nav="defense" onclick="switchPage('defense')" class="nav-pill">04. Audit Defense</button><button data-nav="pricing" onclick="switchPage('pricing')" class="nav-pill">Pricing</button>
       </nav>
-
-      <!-- Primary Action -->
-      <div class="flex items-center gap-3">
-        <button onclick="openAuditModal()" class="px-4 py-2.5 rounded-xl bg-copper text-ivory font-medium text-xs sm:text-sm hover:bg-copperDark transition-colors shadow-sm">
-          Free 20-COI Audit
-        </button>
-      </div>
+      <div class="flex items-center gap-2 shrink-0"><button onclick="openAuditModal()" class="px-3 sm:px-4 py-2.5 rounded-xl bg-copper text-ivory font-semibold text-xs sm:text-sm hover:bg-copperDark">Free COI Audit</button><button onclick="toggleSiteMenu()" id="menu-toggle" class="w-10 h-10 rounded-xl hairline bg-sand/70 text-xl" aria-label="Open menu" aria-expanded="false">☰</button></div>
     </div>
+    <nav class="lg:hidden flex gap-1.5 overflow-x-auto px-4 pb-3 mobile-nav-track font-mono text-[11px]" aria-label="Main tools">
+      <button data-nav="vault" onclick="switchPage('vault')" class="nav-pill shrink-0">01 Vault</button><button data-nav="anatomy" onclick="switchPage('anatomy')" class="nav-pill shrink-0">02 COI Scanner</button><button data-nav="renewals" onclick="switchPage('renewals')" class="nav-pill shrink-0">03 Renewals</button><button data-nav="defense" onclick="switchPage('defense')" class="nav-pill shrink-0">04 Audit Defense</button><button data-nav="pricing" onclick="switchPage('pricing')" class="nav-pill shrink-0">Pricing</button>
+    </nav>
   </header>
-
-  <!-- MOBILE BOTTOM DOCK -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-ivory/95 backdrop-blur-md hairline-t px-2 py-2 grid grid-cols-4 gap-1 font-mono text-[10px]">
-    <button data-nav="overview" onclick="switchPage('overview')" class="py-2 rounded-lg bg-espresso text-ivory text-center">Overview</button>
-    <button data-nav="vault" onclick="switchPage('vault')" class="py-2 rounded-lg text-espresso text-center">Live Vault</button>
-    <button data-nav="anatomy" onclick="switchPage('anatomy')" class="py-2 rounded-lg text-espresso text-center">ACORD 25</button>
-    <button data-nav="pricing" onclick="switchPage('pricing')" class="py-2 rounded-lg text-espresso text-center">Pricing</button>
-  </nav>
+  <div id="site-menu" class="fixed inset-0 z-50 hidden"><button onclick="toggleSiteMenu(false)" class="absolute inset-0 bg-espresso/45 backdrop-blur-sm" aria-label="Close menu"></button><aside class="absolute right-0 top-0 bottom-0 w-[min(88vw,390px)] bg-ivory shadow-2xl p-6 sm:p-8 overflow-y-auto"><div class="flex items-center justify-between pb-5 hairline-b"><span class="font-serif text-2xl font-bold">Explore COIShield</span><button onclick="toggleSiteMenu(false)" class="w-10 h-10 rounded-xl bg-sand text-xl" aria-label="Close menu">×</button></div><p class="mt-7 mb-3 font-mono text-[10px] uppercase tracking-widest text-stone">Tools</p><div class="grid gap-2"><button onclick="menuGo('overview')" class="menu-link">Home / Overview <span>→</span></button><button onclick="menuGo('vault')" class="menu-link">Vendor Vault <span>→</span></button><button onclick="menuGo('anatomy')" class="menu-link">COI Scanner <span>→</span></button><button onclick="menuGo('renewals')" class="menu-link">Renewal Tracker <span>→</span></button><button onclick="menuGo('defense')" class="menu-link">Audit Defense <span>→</span></button></div><p class="mt-8 mb-3 font-mono text-[10px] uppercase tracking-widest text-stone">Company &amp; support</p><div class="grid gap-2"><button onclick="menuGo('pricing')" class="menu-link">Pricing <span>→</span></button><button onclick="menuGo('contact')" class="menu-link">Contact us <span>→</span></button><button onclick="menuGo('security')" class="menu-link">Security <span>→</span></button><button onclick="menuGo('privacy')" class="menu-link">Privacy <span>→</span></button></div><button onclick="toggleSiteMenu(false);openAuditModal()" class="mt-8 w-full rounded-xl bg-copper px-5 py-3.5 text-sm font-semibold text-ivory">Request a free COI audit</button></aside></div>
 
   <main>
     <!-- ========================================================= -->
@@ -265,6 +250,18 @@
             </div>
           </div>
         </div>
+      </section>
+
+      <!-- FOUR SIMPLE PRODUCT TOOLS -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20 hairline-b">
+        <div class="max-w-2xl mb-8"><p class="font-mono text-xs uppercase tracking-widest text-copper mb-3">One platform · Four clear tools</p><h2 class="font-serif text-4xl sm:text-5xl">Everything your COI workflow needs.</h2><p class="mt-4 text-stone text-base sm:text-lg">Collect certificates, check coverage, catch expirations and prepare audit records — without chasing spreadsheets.</p></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <button onclick="switchPage('vault')" class="tool-card"><span class="font-mono text-xs text-copper">01 / COLLECT</span><span class="mt-5 font-serif text-2xl">Vendor Vault</span><span class="mt-2 text-sm text-stone">Keep subcontractors, certificates and compliance status in one searchable place.</span><span class="mt-auto pt-6 text-sm font-semibold">Open Vendor Vault →</span></button>
+          <button onclick="switchPage('anatomy')" class="tool-card"><span class="font-mono text-xs text-copper">02 / VERIFY</span><span class="mt-5 font-serif text-2xl">COI Scanner</span><span class="mt-2 text-sm text-stone">Review ACORD 25 limits, insured names and required endorsements.</span><span class="mt-auto pt-6 text-sm font-semibold">Explore COI checks →</span></button>
+          <button onclick="switchPage('renewals')" class="tool-card"><span class="font-mono text-xs text-copper">03 / REMIND</span><span class="mt-5 font-serif text-2xl">Renewal Tracker</span><span class="mt-2 text-sm text-stone">See which certificates are expiring, overdue or need follow-up.</span><span class="mt-auto pt-6 text-sm font-semibold">Track renewals →</span></button>
+          <button onclick="switchPage('defense')" class="tool-card"><span class="font-mono text-xs text-copper">04 / PREPARE</span><span class="mt-5 font-serif text-2xl">Audit Defense</span><span class="mt-2 text-sm text-stone">Organise compliance evidence and prepare for audit review.</span><span class="mt-auto pt-6 text-sm font-semibold">Explore audit defense →</span></button>
+        </div>
+        <div class="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-espresso text-ivory p-5 sm:p-6"><div><p class="font-mono text-[10px] uppercase tracking-widest text-copper">SIMPLE, TRANSPARENT PLANS</p><p class="mt-1 font-serif text-2xl">Know what you pay before you start.</p></div><button onclick="switchPage('pricing')" class="rounded-xl bg-copper px-5 py-3 text-sm font-semibold">See pricing &amp; plans →</button></div>
       </section>
 
       <!-- ARCHITECTURAL CONTINUOUS TICKER BAR -->
@@ -528,8 +525,8 @@
     <div id="page-anatomy" class="page-section hidden max-w-7xl mx-auto px-6 py-12">
       <div class="mb-12">
         <p class="font-mono text-xs uppercase tracking-widest text-copper mb-2">Interactive Clause Inspector</p>
-        <h1 class="font-serif text-4xl md:text-5xl">Anatomy of a Compliant ACORD 25</h1>
-        <p class="text-stone text-sm mt-3 max-w-2xl">Click any numbered checkpoint below to see how COIShield validates carrier limits and catches hidden policy exclusions.</p>
+        <h1 class="font-serif text-4xl md:text-5xl">COI Scanner — check a certificate with confidence.</h1>
+        <p class="text-stone text-base mt-3 max-w-2xl">Explore five important ACORD 25 checks: insured name, coverage limits, endorsements, Workers’ Comp and certificate holder details.</p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -639,6 +636,20 @@
         </div>
       </div>
     </div>
+    <div id="page-renewals" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+      <div class="max-w-3xl mb-8"><p class="font-mono text-xs uppercase tracking-widest text-copper mb-3">TOOL 03 / STAY AHEAD</p><h1 class="font-serif text-4xl sm:text-5xl">Renewal Tracker</h1><p class="mt-4 text-stone text-base sm:text-lg">See which subcontractor certificates need attention before they expire. Records below are sample demo data.</p></div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8"><div class="rounded-2xl bg-sand/60 hairline p-5"><span class="font-mono text-xs text-stone">EXPIRING SOON</span><div id="renewal-soon" class="font-serif text-4xl mt-2">—</div></div><div class="rounded-2xl bg-sand/60 hairline p-5"><span class="font-mono text-xs text-copper">NEEDS ATTENTION</span><div id="renewal-overdue" class="font-serif text-4xl mt-2">—</div></div><div class="rounded-2xl bg-sand/60 hairline p-5"><span class="font-mono text-xs text-emerald">COMPLIANT</span><div id="renewal-ok" class="font-serif text-4xl mt-2">—</div></div></div>
+      <div class="rounded-2xl hairline bg-ivory overflow-hidden"><div class="p-5 sm:p-6 hairline-b"><h2 class="font-serif text-2xl">Certificate renewal list</h2><p class="mt-1 text-sm text-stone">Sample vendor records from the interactive demo.</p></div><div id="renewal-list" class="divide-y divide-espresso/10"></div></div>
+      <div class="mt-6 rounded-2xl bg-espresso text-ivory p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div><h3 class="font-serif text-2xl">Want automatic renewal reminders?</h3><p class="mt-1 text-sm text-ivory/70">Request a walkthrough of the planned 30 / 15 / 7-day follow-up workflow.</p></div><button onclick="openAuditModal()" class="rounded-xl bg-copper px-5 py-3 text-sm font-semibold">Request a free audit</button></div>
+    </div>
+    <div id="page-defense" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+      <div class="max-w-3xl mb-10"><p class="font-mono text-xs uppercase tracking-widest text-copper mb-3">TOOL 04 / BE AUDIT-READY</p><h1 class="font-serif text-4xl sm:text-5xl">Audit Defense, made organised.</h1><p class="mt-4 text-stone text-base sm:text-lg">Bring subcontractor compliance records together so your team can review missing documents and prepare evidence for an insurance audit.</p></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5"><div class="rounded-2xl bg-sand/60 hairline p-6"><span class="font-mono text-xs text-copper">01 / FIND GAPS</span><h2 class="font-serif text-2xl mt-3">See what is missing.</h2><p class="mt-2 text-sm text-stone">Identify expired certificates, insufficient limits and missing endorsement evidence.</p></div><div class="rounded-2xl bg-sand/60 hairline p-6"><span class="font-mono text-xs text-copper">02 / KEEP EVIDENCE</span><h2 class="font-serif text-2xl mt-3">Keep a clear audit trail.</h2><p class="mt-2 text-sm text-stone">Organise vendor details, policy dates, review outcomes and supporting documents.</p></div><div class="rounded-2xl bg-sand/60 hairline p-6"><span class="font-mono text-xs text-copper">03 / REVIEW</span><h2 class="font-serif text-2xl mt-3">Know what needs attention.</h2><p class="mt-2 text-sm text-stone">Use compliant, expiring and deficient statuses to prioritise follow-up.</p></div><div class="rounded-2xl bg-sand/60 hairline p-6"><span class="font-mono text-xs text-copper">04 / PREPARE</span><h2 class="font-serif text-2xl mt-3">Prepare your audit packet.</h2><p class="mt-2 text-sm text-stone">Bring records together for review by your insurance or compliance professional.</p></div></div>
+      <div class="mt-8 rounded-2xl bg-espresso text-ivory p-6 sm:p-8"><p class="font-mono text-xs uppercase tracking-widest text-copper">NEXT STEP</p><h2 class="font-serif text-3xl mt-2">See how COIShield fits your workflow.</h2><button onclick="openAuditModal()" class="mt-5 rounded-xl bg-copper px-5 py-3 text-sm font-semibold">Request free 20-COI audit →</button></div>
+    </div>
+    <div id="page-contact" class="page-section hidden max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16"><p class="font-mono text-xs uppercase tracking-widest text-copper mb-3">CONTACT / TALK TO OUR TEAM</p><h1 class="font-serif text-4xl sm:text-5xl">Let’s make COI compliance simpler.</h1><p class="mt-4 text-stone text-base sm:text-lg">Tell us how many subcontractors you manage and what slows your team down. Start with a free review of up to 20 certificates.</p><div class="mt-8 rounded-3xl bg-espresso text-ivory p-6 sm:p-9"><p class="font-mono text-xs text-copper uppercase tracking-widest">START A CONVERSATION</p><h2 class="font-serif text-3xl mt-3">Request your free COI audit.</h2><p class="mt-3 text-sm text-ivory/70">The request form is currently a frontend preview. Secure submission and email delivery must be connected before public launch.</p><button onclick="openAuditModal()" class="mt-6 rounded-xl bg-copper px-5 py-3.5 text-sm font-semibold">Open audit request form →</button></div></div>
+    <div id="page-security" class="page-section hidden max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16"><p class="font-mono text-xs uppercase tracking-widest text-copper mb-3">TRUST / SECURITY</p><h1 class="font-serif text-4xl sm:text-5xl">Security comes before convenience.</h1><p class="mt-4 text-stone text-base sm:text-lg">COI documents can contain sensitive business and insurance information. Production security controls must be verified before customer documents are accepted.</p><div class="mt-8 grid gap-4"><div class="rounded-2xl bg-sand/60 hairline p-6"><h2 class="font-serif text-2xl">Access control</h2><p class="mt-2 text-sm text-stone">Production access should be limited to authorised workspace members, with roles and permissions tested before launch.</p></div><div class="rounded-2xl bg-sand/60 hairline p-6"><h2 class="font-serif text-2xl">Document protection</h2><p class="mt-2 text-sm text-stone">Private storage, secure upload links, retention rules and deletion workflows must be configured and tested before real COIs are uploaded.</p></div><div class="rounded-2xl bg-sand/60 hairline p-6"><h2 class="font-serif text-2xl">Honest product status</h2><p class="mt-2 text-sm text-stone">This page lists launch requirements; it does not claim certifications or controls are already complete.</p></div></div></div>
+    <div id="page-privacy" class="page-section hidden max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16"><p class="font-mono text-xs uppercase tracking-widest text-copper mb-3">TRUST / PRIVACY</p><h1 class="font-serif text-4xl sm:text-5xl">Your documents deserve clear rules.</h1><p class="mt-4 text-stone text-base sm:text-lg">Before launch, COIShield will publish a complete privacy policy explaining what information is collected, why it is used, where it is stored, who can access it and how it can be deleted.</p><div class="mt-8 rounded-2xl bg-sand/60 hairline p-6 sm:p-8"><h2 class="font-serif text-2xl">What this preview means</h2><ul class="mt-4 space-y-3 text-sm text-stone"><li>• Do not upload real or confidential insurance documents to this preview.</li><li>• The audit request form is not connected to a production submission service yet.</li><li>• Data retention, deletion, subprocessors and customer rights must be documented before collecting customer data.</li></ul><p class="mt-6 text-xs text-stone">Privacy policy draft status: pending legal and product review.</p></div></div>
   </main>
 
   <!-- SLIDE-OVER VENDOR POLICY INSPECTOR DRAWER -->
@@ -730,16 +741,46 @@
       setTimeout(() => t.classList.add("hidden"), 3400);
     }
 
-    function switchPage(pageId) {
-      document.querySelectorAll(".page-section").forEach(el => el.classList.add("hidden"));
-      const target = document.getElementById("page-" + pageId);
-      if (target) target.classList.remove("hidden");
-      document.querySelectorAll("[data-nav]").forEach(btn => {
-        const active = btn.getAttribute("data-nav") === pageId;
-        btn.classList.toggle("bg-espresso", active);
-        btn.classList.toggle("text-ivory", active);
+    function toggleSiteMenu(force) {
+      const menu=document.getElementById("site-menu"), btn=document.getElementById("menu-toggle");
+      if(!menu)return;
+      const open=typeof force==="boolean"?force:menu.classList.contains("hidden");
+      menu.classList.toggle("hidden",!open); document.body.classList.toggle("overflow-hidden",open);
+      if(btn){btn.setAttribute("aria-expanded",String(open));btn.textContent=open?"×":"☰";btn.setAttribute("aria-label",open?"Close menu":"Open menu");}
+    }
+    function menuGo(pageId){toggleSiteMenu(false);switchPage(pageId);}
+    function switchPage(pageId,updateUrl=true){
+      const valid=["overview","vault","anatomy","renewals","defense","pricing","contact","security","privacy"];
+      if(!valid.includes(pageId))pageId="overview";
+      document.querySelectorAll(".page-section").forEach(el=>el.classList.add("hidden"));
+      const target=document.getElementById("page-"+pageId);if(target)target.classList.remove("hidden");
+      document.querySelectorAll("[data-nav]").forEach(btn=>{
+        const active=btn.getAttribute("data-nav")===pageId;
+        btn.classList.toggle("bg-espresso",active);btn.classList.toggle("text-ivory",active);
+        btn.classList.toggle("bg-sand",!active);btn.classList.toggle("text-espresso",!active);
+        btn.setAttribute("aria-current",active?"page":"false");
       });
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if(updateUrl&&window.location.hash!=="#"+pageId)history.pushState({pageId},"","#"+pageId);
+      if(pageId==="renewals")renderRenewalTracker();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    window.addEventListener("popstate",()=>switchPage(window.location.hash.replace("#","")||"overview",false));
+
+    function renderRenewalTracker(){
+      const list=document.getElementById("renewal-list");if(!list)return;
+      const today=new Date();
+      const daysLeft=date=>Math.ceil((new Date(date+"T00:00:00")-new Date(today.toDateString()))/86400000);
+      const soon=vendors.filter(v=>daysLeft(v.exp)>=0&&daysLeft(v.exp)<=30);
+      const overdue=vendors.filter(v=>daysLeft(v.exp)<0||v.status==="Non-Compliant");
+      const ok=vendors.filter(v=>v.status==="Compliant"&&daysLeft(v.exp)>30);
+      document.getElementById("renewal-soon").textContent=soon.length;
+      document.getElementById("renewal-overdue").textContent=overdue.length;
+      document.getElementById("renewal-ok").textContent=ok.length;
+      list.innerHTML=vendors.slice().sort((a,b)=>new Date(a.exp)-new Date(b.exp)).map(v=>{
+        const d=daysLeft(v.exp),label=d<0?"Expired / review":d<=30?"Expiring soon":"Up to date";
+        const tone=d<0?"text-copper bg-copper/10":d<=30?"text-amber-800 bg-amber-500/15":"text-emerald bg-emerald/10";
+        return '<div class="p-5 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><p class="font-semibold text-sm">'+v.name+'</p><p class="mt-1 text-xs text-stone">'+v.trade+' · Expires '+v.exp+'</p></div><span class="w-fit rounded-full px-3 py-1.5 text-xs font-semibold '+tone+'">'+label+'</span></div>';
+      }).join("");
     }
 
     function tiltHeroStage(e) {
@@ -912,9 +953,10 @@
     document.addEventListener("DOMContentLoaded", () => {
       renderVaultTable();
       updateROICalc();
-      if (window.gsap) {
-        gsap.from(".hero-stagger > *", { y: 18, opacity: 0, duration: 0.65, stagger: 0.08, ease: "power2.out" });
-      }
+      const initial=window.location.hash.replace("#","")||"overview";
+      switchPage(initial,false);
+      if(window.gsap&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)gsap.from(".hero-stagger > *",{y:18,opacity:0,duration:.65,stagger:.08,ease:"power2.out"});
+      document.addEventListener("keydown",e=>{if(e.key==="Escape"){toggleSiteMenu(false);closeVendorDrawer();closeAuditModal();}});
     });
   </script>
 </body>
